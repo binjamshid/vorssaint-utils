@@ -26,6 +26,9 @@ final class BatteryController {
     private var usesPowerUI = false
     private var chargeKeys: [BatterySetting] = []
     private var holding = false
+    private var heatEnabled = false
+    private var heatState: BatteryHeatState = .idle
+    private var adapterKey: BatterySetting?
     private var failed = false
     private var sleeping = false
     private var timer: DispatchSourceTimer?
@@ -48,29 +51,36 @@ final class BatteryController {
               let request = try? JSONDecoder().decode(BatteryControlRequest.self, from: data) else {
             return snapshot(rejected: true)
         }
+        let canWrite = !withdrawing && !sleeping && (owner == nil || owner == session)
         switch request {
         case .status:
             return snapshot(rejected: owner != nil && owner != session)
         case .setLimit(let target):
-            guard !withdrawing, !sleeping, owner == nil || owner == session else {
-                return snapshot(rejected: true)
-            }
+            guard canWrite else { return snapshot(rejected: true) }
             if let target {
                 let capabilities = detectChargeControl()
-                guard capabilities.limits.contains(target),
-                      limit == nil || (usesPowerUI == capabilities.native && chargeKeys == capabilities.keys),
-                      begin(session) else {
+                guard capabilities.limits.contains(target), configure(session, capabilities) else {
                     return snapshot(rejected: true)
                 }
-                usesPowerUI = capabilities.native
-                chargeKeys = capabilities.keys
-                limit = target
-                reconcile()
-            } else {
-                release()
             }
-            return snapshot()
+            limit = target
+        case .setHeatProtection(let enabled):
+            guard canWrite else { return snapshot(rejected: true) }
+            if enabled {
+                let capabilities = detectChargeControl()
+                guard supportsHeat(capabilities), configure(session, capabilities) else {
+                    return snapshot(rejected: true)
+                }
+            }
+            heatEnabled = enabled
+            if !enabled { heatState = .idle }
         }
+        if limit != nil || heatEnabled {
+            reconcile()
+        } else {
+            release()
+        }
+        return snapshot()
     }
 
     func disconnected(_ session: UUID) {
@@ -86,17 +96,44 @@ final class BatteryController {
         return lock < 0
     }
 
-    private func detectChargeControl() -> (limits: [Int], native: Bool, keys: [BatterySetting]) {
-        guard hardware.sample() != nil else { return ([], false, []) }
+    private struct Capabilities {
+        var limits: [Int] = []
+        var native = false
+        var keys: [BatterySetting] = []
+        var adapter: BatterySetting?
+    }
+
+    private func detectChargeControl() -> Capabilities {
+        guard let reading = hardware.sample() else { return Capabilities() }
+        let adapter = reading.physicalPower != nil ? hardware.adapterKey : nil
         let native = hardware.nativeLimits
-        if !native.isEmpty { return (native, true, []) }
+        if !native.isEmpty { return Capabilities(limits: native, native: true, adapter: adapter) }
         let keys = hardware.chargeKeys
-        return (keys.isEmpty ? [] : Array(50...100), false, keys)
+        return Capabilities(limits: keys.isEmpty ? [] : Array(50...100), keys: keys, adapter: adapter)
+    }
+
+    private func supportsHeat(_ capabilities: Capabilities) -> Bool {
+        (!capabilities.keys.isEmpty || capabilities.adapter != nil) && hardware.temperature() != nil
+    }
+
+    private func configure(_ session: UUID, _ capabilities: Capabilities) -> Bool {
+        if owner == session {
+            return usesPowerUI == capabilities.native && chargeKeys == capabilities.keys
+                && adapterKey == capabilities.adapter
+        }
+        guard begin(session) else { return false }
+        usesPowerUI = capabilities.native
+        chargeKeys = capabilities.keys
+        adapterKey = capabilities.adapter
+        return true
     }
 
     private func snapshot(rejected: Bool = false) -> BatteryControlSnapshot {
-        BatteryControlSnapshot(supportedLimits: detectChargeControl().limits, limit: limit,
-                               failed: rejected || failed)
+        let capabilities = detectChargeControl()
+        return BatteryControlSnapshot(supportedLimits: capabilities.limits, limit: limit,
+                                      failed: rejected || failed, supportsHeatProtection: supportsHeat(capabilities),
+                                      heatUsesBattery: capabilities.keys.isEmpty, heatEnabled: heatEnabled,
+                                      heatState: heatState)
     }
 
     private func begin(_ session: UUID) -> Bool {
@@ -113,20 +150,37 @@ final class BatteryController {
     }
 
     private func reconcile() {
-        guard owner != nil, !sleeping, let limit else { return }
-        let succeeded: Bool
-        if usesPowerUI {
-            succeeded = apply(.powerUI, limit)
-        } else if let reading = hardware.sample() {
-            holding = BatteryControlPolicy.holdCharge(at: reading.percent, limit: limit, wasHolding: holding)
-            succeeded = chargeKeys.allSatisfy { setting in
-                holding ? apply(setting, setting.inhibitValue) : restore([setting])
-            }
+        guard owner != nil, !sleeping else { return }
+        let reading = hardware.sample()
+        if heatEnabled, let reading {
+            let connected = chargeKeys.isEmpty
+                ? reading.physicalPower == true && (reading.pluggedIn || heatState != .idle)
+                : reading.pluggedIn
+            heatState = BatteryControlPolicy.heatProtection(previous: heatState, temperature: hardware.temperature(),
+                                                            percent: reading.percent, connected: connected)
         } else {
-            succeeded = restore(Set(chargeKeys))
+            heatState = .idle
+        }
+        if let limit, let reading, !usesPowerUI {
+            holding = BatteryControlPolicy.holdCharge(at: reading.percent, limit: limit, wasHolding: holding)
+        } else {
             holding = false
         }
-        if !succeeded {
+        let wantsAdapterOff = heatState == .holding && chargeKeys.isEmpty
+        let inhibitCharge = holding || heatState == .holding
+        let adapterOK: Bool
+        if let adapterKey, wantsAdapterOff {
+            adapterOK = apply(adapterKey, adapterKey.inhibitValue)
+        } else {
+            adapterOK = restore(Set(BatterySetting.adapterKeys))
+        }
+        let chargeOK = inhibitCharge
+            ? chargeKeys.allSatisfy { apply($0, $0.inhibitValue) }
+            : restore(Set(chargeKeys))
+        let limitOK = usesPowerUI && limit != nil
+            ? apply(.powerUI, limit ?? 100)
+            : restore([.powerUI])
+        if !adapterOK || !chargeOK || !limitOK {
             release()
             failed = true
         }
@@ -135,6 +189,8 @@ final class BatteryController {
     private func release() {
         owner = nil
         limit = nil
+        heatEnabled = false
+        heatState = .idle
         holding = false
         guard lock >= 0 else { failed = false; return }
         guard restore(Set(changes.keys)) else {
@@ -278,6 +334,7 @@ final class BatteryController {
                 failed = true
             }
             holding = false
+            heatState = .idle
             IOAllowPowerChange(rootPort, token)
         case 0xE0000300: // kIOMessageSystemHasPoweredOn
             sleeping = false

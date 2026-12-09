@@ -15,10 +15,11 @@ struct BatteryControlCard: View {
             if !service.authorized {
                 Button(strings.authorize) { service.authorize() }
             } else if let snapshot = service.snapshot {
-                if snapshot.supportedLimits.isEmpty {
+                if snapshot.supportedLimits.isEmpty && !snapshot.supportsHeatProtection && !snapshot.heatEnabled {
                     Text(strings.unavailable).font(.caption).foregroundStyle(.secondary)
                 } else {
-                    chargeControls(snapshot)
+                    if !snapshot.supportedLimits.isEmpty { chargeControls(snapshot) }
+                    if snapshot.supportsHeatProtection || snapshot.heatEnabled { heatControls(snapshot) }
                 }
             } else if !service.failed {
                 ProgressView().controlSize(.small)
@@ -34,6 +35,19 @@ struct BatteryControlCard: View {
             }
         }
         .onChange(of: service.snapshot?.limit) { _, value in selection = value }
+    }
+
+    private func heatControls(_ snapshot: BatteryControlSnapshot) -> some View {
+        let text = BatteryHeatStrings.forLanguage(l10n.language)
+        let caption = snapshot.heatState == .reserve ? text.lowBattery
+            : (snapshot.heatUsesBattery ? text.usesBattery
+                : (snapshot.heatState == .holding ? text.paused : nil))
+        return SettingsRow(symbol: "thermometer.medium", title: text.title, caption: caption) {
+            Toggle(text.title, isOn: Binding(get: { snapshot.heatEnabled },
+                                            set: { service.setHeatProtection($0) }))
+                .labelsHidden()
+        }
+        .disabled(service.busy)
     }
 
     private func chargeControls(_ snapshot: BatteryControlSnapshot) -> some View {

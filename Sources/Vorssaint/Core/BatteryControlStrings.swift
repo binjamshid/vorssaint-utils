@@ -89,3 +89,75 @@ struct BatteryControlStrings {
         }
     }
 }
+
+struct BatteryHeatStrings {
+    let title: String
+    let paused: String
+    let lowBattery: String
+    let usesBattery: String
+
+    static func forLanguage(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS:
+            return .init(title: "Heat protection", paused: "Charging paused",
+                         lowBattery: "Charging to protect battery reserve",
+                         usesBattery: "Uses battery power while hot.")
+        case .ptBR:
+            return .init(title: "Proteção térmica", paused: "Carregamento em pausa",
+                         lowBattery: "Carregando para preservar a reserva da bateria",
+                         usesBattery: "Usa a bateria enquanto estiver quente.")
+        case .tr:
+            return .init(title: "Isı koruması", paused: "Şarj duraklatıldı",
+                         lowBattery: "Pil rezervini korumak için şarj ediliyor",
+                         usesBattery: "Sıcakken pil gücü kullanır.")
+        case .ru:
+            return .init(title: "Защита от перегрева", paused: "Зарядка приостановлена",
+                         lowBattery: "Зарядка для сохранения резерва аккумулятора",
+                         usesBattery: "При перегреве питание идёт от аккумулятора.")
+        case .es:
+            return .init(title: "Protección térmica", paused: "Carga en pausa",
+                         lowBattery: "Cargando para preservar la reserva de la batería",
+                         usesBattery: "Usa la batería mientras está caliente.")
+        case .sk:
+            return .init(title: "Ochrana pred prehriatím", paused: "Nabíjanie pozastavené",
+                         lowBattery: "Nabíjanie na zachovanie rezervy batérie",
+                         usesBattery: "Pri prehriatí používa batériu.")
+        case .de:
+            return .init(title: "Hitzeschutz", paused: "Laden pausiert",
+                         lowBattery: "Lädt zum Schutz der Batteriereserve",
+                         usesBattery: "Bei Hitze wird die Batterie verwendet.")
+        case .fr:
+            return .init(title: "Protection thermique", paused: "Charge en pause",
+                         lowBattery: "Charge en cours pour préserver la réserve de la batterie",
+                         usesBattery: "Utilise la batterie pendant la surchauffe.")
+        case .it:
+            return .init(title: "Protezione termica", paused: "Carica in pausa",
+                         lowBattery: "Ricarica per preservare la riserva della batteria",
+                         usesBattery: "Usa la batteria quando è calda.")
+        case .ja:
+            return .init(title: "過熱保護", paused: "充電を一時停止中",
+                         lowBattery: "バッテリー残量を確保するため充電中",
+                         usesBattery: "高温時はバッテリーで動作します。")
+        case .ko:
+            return .init(title: "과열 보호", paused: "충전 일시 정지",
+                         lowBattery: "배터리 예비량을 유지하기 위해 충전 중",
+                         usesBattery: "뜨거울 때 배터리 전원을 사용합니다.")
+        case .zhHans:
+            return .init(title: "过热保护", paused: "充电已暂停",
+                         lowBattery: "正在充电以维持电池储备",
+                         usesBattery: "电池过热时使用电池供电。")
+        case .zhTW:
+            return .init(title: "過熱保護", paused: "充電已暫停",
+                         lowBattery: "正在充電以維持電池儲備",
+                         usesBattery: "電池過熱時使用電池供電。")
+        case .zhHK:
+            return .init(title: "過熱保護", paused: "充電已暫停",
+                         lowBattery: "正在充電以維持電池儲備",
+                         usesBattery: "電池過熱時使用電池供電。")
+        case .uk:
+            return .init(title: "Захист від перегрівання", paused: "Заряджання призупинено",
+                         lowBattery: "Заряджання для збереження резерву батареї",
+                         usesBattery: "Під час перегрівання використовується живлення від батареї.")
+        }
+    }
+}
