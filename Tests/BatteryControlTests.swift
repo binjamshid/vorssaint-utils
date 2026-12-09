@@ -24,6 +24,16 @@ enum BatteryControlTests {
         suite.expect(thermal(.holding, 42, 35, true) == .reserve, "restore power at the battery floor")
         suite.expect(thermal(.reserve, 42, 38, true) == .reserve, "avoid cycling while hot after low-battery release")
         suite.expect(thermal(.holding, 42, 85, false) == .idle, "release on unplug")
+        let discharge: (Int, Int?, Bool, BatteryHeatState, TimeInterval) -> Bool = BatteryControlPolicy.canDischarge
+        suite.expect(discharge(80, 92, true, .idle, 400), "allow a bounded discharge on AC")
+        suite.expect(!discharge(80, 80, true, .idle, 400), "stop at the configured target")
+        suite.expect(!discharge(80, nil, true, .idle, 400), "restore power if capacity goes missing")
+        suite.expect(!discharge(80, 92, false, .idle, 400), "restore power when AC is removed")
+        suite.expect(!discharge(80, 92, true, .holding, 400), "give the heat policy precedence")
+        suite.expect(!discharge(80, 92, true, .idle, 0), "restore power at the deadline")
+        suite.expect(!discharge(49, 92, true, .idle, 400), "reject a discharge below the reserve")
+        suite.expect(!discharge(80, 101, true, .idle, 400), "reject invalid capacity")
+        suite.expect(!BatteryControlPolicy.holdCharge(at: 100, limit: 100, wasHolding: false), "100% allows ordinary charging")
         let request = BatteryControlRequest.setLimit(nil)
         let wire = try? JSONEncoder().encode(request)
         let decoded = wire.flatMap { try? JSONDecoder().decode(BatteryControlRequest.self, from: $0) }

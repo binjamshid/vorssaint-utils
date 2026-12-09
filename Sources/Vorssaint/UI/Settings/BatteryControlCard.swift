@@ -7,8 +7,11 @@ struct BatteryControlCard: View {
     @ObservedObject private var l10n = L10n.shared
     @ObservedObject private var service = BatteryControlService.shared
     @State private var selection: Int?
+    @State private var confirmedTarget: Int?
+    @State private var confirmingDischarge = false
 
     private var strings: BatteryControlStrings { .forLanguage(l10n.language) }
+    private var discharge: BatteryDischargeStrings { .forLanguage(l10n.language) }
 
     var body: some View {
         SettingsCard(title: l10n.s.batteryCharge) {
@@ -18,8 +21,11 @@ struct BatteryControlCard: View {
                 if snapshot.supportedLimits.isEmpty && !snapshot.supportsHeatProtection && !snapshot.heatEnabled {
                     Text(strings.unavailable).font(.caption).foregroundStyle(.secondary)
                 } else {
-                    if !snapshot.supportedLimits.isEmpty { chargeControls(snapshot) }
+                    if !snapshot.supportedLimits.isEmpty {
+                        chargeControls(snapshot).disabled(snapshot.dischargeActive)
+                    }
                     if snapshot.supportsHeatProtection || snapshot.heatEnabled { heatControls(snapshot) }
+                    if snapshot.supportsDischarge || snapshot.dischargeActive { dischargeControls(snapshot) }
                 }
             } else if !service.failed {
                 ProgressView().controlSize(.small)
@@ -34,7 +40,29 @@ struct BatteryControlCard: View {
                 try? await Task.sleep(for: .seconds(4))
             }
         }
+        .alert(discharge.start, isPresented: $confirmingDischarge, presenting: confirmedTarget) { target in
+            Button(discharge.start) { service.startDischarge(to: target) }
+            Button(role: .cancel) {} label: { Text(FeatureStrings.screenshot(l10n.language).cancel) }
+        } message: { target in
+            Text(String(format: discharge.confirmFormat, target.formatted(.percent.scale(1))))
+        }
         .onChange(of: service.snapshot?.limit) { _, value in selection = value }
+    }
+
+    private func dischargeControls(_ snapshot: BatteryControlSnapshot) -> some View {
+        SettingsRow(symbol: "battery.50percent", title: discharge.start,
+                    caption: snapshot.dischargeActive ? discharge.active : nil) {
+            if snapshot.dischargeActive {
+                Button(discharge.stop) { service.stopDischarge() }
+            } else {
+                Button(discharge.start) {
+                    confirmedTarget = snapshot.dischargeTarget
+                    confirmingDischarge = true
+                }
+                .disabled(snapshot.dischargeTarget == nil)
+            }
+        }
+        .disabled(service.busy)
     }
 
     private func heatControls(_ snapshot: BatteryControlSnapshot) -> some View {

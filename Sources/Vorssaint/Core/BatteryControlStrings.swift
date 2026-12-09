@@ -161,3 +161,60 @@ struct BatteryHeatStrings {
         }
     }
 }
+
+struct BatteryDischargeStrings {
+    let start: String
+    let active: String
+    let stop: String
+    let confirmFormat: String
+
+    static func forLanguage(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS:
+            return .init(start: "Discharge", active: "Discharge in progress",
+                         stop: "Stop discharge", confirmFormat: "Vorssaint will discharge to %@ while the charger stays connected.")
+        case .ptBR:
+            return .init(start: "Descarregar", active: "Descarga em andamento",
+                         stop: "Parar descarga", confirmFormat: "O Vorssaint descarregará até %@ com o carregador conectado.")
+        case .tr:
+            return .init(start: "Deşarj et", active: "Deşarj ediliyor",
+                         stop: "Deşarjı durdur", confirmFormat: "Şarj cihazı bağlı kalırken Vorssaint pili %@ düzeyine kadar deşarj edecek.")
+        case .ru:
+            return .init(start: "Разрядить", active: "Идёт разрядка",
+                         stop: "Остановить разрядку", confirmFormat: "Vorssaint разрядит аккумулятор до %@ при подключённом адаптере.")
+        case .es:
+            return .init(start: "Descargar", active: "Descarga en curso",
+                         stop: "Detener descarga", confirmFormat: "Vorssaint descargará la batería hasta %@ con el cargador conectado.")
+        case .sk:
+            return .init(start: "Vybiť", active: "Prebieha vybíjanie",
+                         stop: "Zastaviť vybíjanie", confirmFormat: "Vorssaint vybije batériu na %@ s pripojenou nabíjačkou.")
+        case .de:
+            return .init(start: "Entladen", active: "Entladung läuft",
+                         stop: "Entladung stoppen", confirmFormat: "Vorssaint entlädt die Batterie auf %@, während das Netzteil verbunden bleibt.")
+        case .fr:
+            return .init(start: "Décharger", active: "Décharge en cours",
+                         stop: "Arrêter la décharge", confirmFormat: "Vorssaint déchargera la batterie jusqu’à %@ en laissant le chargeur branché.")
+        case .it:
+            return .init(start: "Scarica", active: "Scarica in corso",
+                         stop: "Interrompi scarica", confirmFormat: "Vorssaint scaricherà la batteria fino al %@ con il caricatore collegato.")
+        case .ja:
+            return .init(start: "放電", active: "放電中",
+                         stop: "放電を停止", confirmFormat: "充電器を接続したまま、Vorssaintで%@まで放電します。")
+        case .ko:
+            return .init(start: "방전", active: "방전 중",
+                         stop: "방전 중지", confirmFormat: "충전기를 연결한 상태에서 Vorssaint이 %@까지 방전합니다.")
+        case .zhHans:
+            return .init(start: "放电", active: "正在放电",
+                         stop: "停止放电", confirmFormat: "充电器保持连接时，Vorssaint 将放电至 %@。")
+        case .zhTW:
+            return .init(start: "放電", active: "正在放電",
+                         stop: "停止放電", confirmFormat: "充電器保持連接時，Vorssaint 會放電至 %@。")
+        case .zhHK:
+            return .init(start: "放電", active: "正在放電",
+                         stop: "停止放電", confirmFormat: "充電器保持連接時，Vorssaint 會放電至 %@。")
+        case .uk:
+            return .init(start: "Розрядити", active: "Триває розряджання",
+                         stop: "Зупинити розряджання", confirmFormat: "Vorssaint розрядить батарею до %@ з підключеним зарядним пристроєм.")
+        }
+    }
+}
