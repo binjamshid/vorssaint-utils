@@ -38,7 +38,7 @@ struct BatteryControlCard: View {
     }
 
     private func heatControls(_ snapshot: BatteryControlSnapshot) -> some View {
-        let text = BatteryHeatStrings.forLanguage(l10n.language)
+        let text: BatteryHeatStrings = .forLanguage(l10n.language)
         let caption = snapshot.heatState == .reserve ? text.lowBattery
             : (snapshot.heatUsesBattery ? text.usesBattery
                 : (snapshot.heatState == .holding ? text.paused : nil))
