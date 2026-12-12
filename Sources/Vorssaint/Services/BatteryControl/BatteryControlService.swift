@@ -23,6 +23,14 @@ final class BatteryControlService: ObservableObject {
 
     private var connection: NSXPCConnection?
     private var requestID: UUID?
+    private var readingStatus = false
+
+    var savedThresholds: BatteryHeatThresholds {
+        guard let stored = UserDefaults.standard.string(forKey: DefaultsKey.batteryHeatThresholds),
+              let values = try? JSONDecoder().decode(BatteryHeatThresholds.self, from: Data(stored.utf8)),
+              values.isValid else { return .standard }
+        return values
+    }
 
     func authorize() {
         guard AppFeature.batteryControl.isAvailable, PowerSampler.hasInternalBattery else { return }
@@ -36,16 +44,19 @@ final class BatteryControlService: ObservableObject {
             && SMAppService.daemon(plistName: FanControlIdentifiers.plistName).status == .enabled
         guard authorized else { disconnect(); return }
         guard FanControlService.shared.batteryHelperIsCurrent() else { return }
-        send(.status)
+        perform(.status)
     }
 
-    func setLimit(_ value: Int?) { send(.setLimit(value)) }
-    func setHeatProtection(_ value: Bool) { send(.setHeatProtection(value)) }
-    func startDischarge(to target: Int) { send(.startDischarge(target: target)) }
-    func stopDischarge() { send(.stopDischarge) }
+    func setLimit(_ value: Int?) { perform(.setLimit(value)) }
+    func setHeatProtection(_ value: Bool) {
+        perform(value ? .configureHeat(savedThresholds) : .setHeatProtection(false))
+    }
+    func startDischarge(to target: Int) { perform(.startDischarge(target: target)) }
+    func stopDischarge() { perform(.stopDischarge) }
 
     func disconnect() {
         requestID = nil
+        readingStatus = false
         busy = false
         snapshot = nil
         let previous = connection
@@ -53,17 +64,25 @@ final class BatteryControlService: ObservableObject {
         previous?.invalidate()
     }
 
-    private func send(_ request: BatteryControlRequest) {
+    func perform(_ request: BatteryControlRequest) {
         guard Self.wantsHelper, authorized, !busy,
               let data = try? JSONEncoder().encode(request) else { return }
+        if case .status = request {
+            guard !readingStatus else { return }
+            readingStatus = true
+        } else {
+            // A slow status poll must never swallow a slider release or a Stop.
+            readingStatus = false
+            busy = true
+        }
         let connection = connect()
         let id = UUID()
-        busy = true
         requestID = id
         let finish: (Data?) -> Void = { [weak self] response in
             DispatchQueue.main.async {
                 guard let self, self.requestID == id else { return }
                 self.requestID = nil
+                self.readingStatus = false
                 self.busy = false
                 if let response, let value = try? JSONDecoder().decode(BatteryControlSnapshot.self, from: response) {
                     let recovered = self.snapshot == nil
@@ -73,6 +92,12 @@ final class BatteryControlService: ObservableObject {
                         if recovered || value.failed { self.failed = value.failed }
                     } else {
                         self.failed = value.failed
+                        if case .configureHeat(let requested) = request, !value.failed,
+                           value.heatEnabled, value.thresholds == requested,
+                           let encoded = try? JSONEncoder().encode(requested) {
+                            UserDefaults.standard.set(String(decoding: encoded, as: UTF8.self),
+                                                      forKey: DefaultsKey.batteryHeatThresholds)
+                        }
                     }
                 } else {
                     self.disconnect()

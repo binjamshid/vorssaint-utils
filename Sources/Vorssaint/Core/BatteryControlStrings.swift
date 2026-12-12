@@ -266,3 +266,79 @@ struct BatteryDischargeStrings {
         }
     }
 }
+
+struct BatteryPanelStrings {
+    let topUp: String
+    let stopTopUp: String
+    let strict: String
+    let balanced: String
+    let relaxed: String
+    let custom: String
+    let pause: String
+    let resume: String
+
+    static func forLanguage(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS:
+            return .init(topUp: "Top-Up", stopTopUp: "Stop Top-Up",
+                         strict: "Strict", balanced: "Balanced", relaxed: "Relaxed",
+                         custom: "Custom", pause: "Pause at", resume: "Resume at")
+        case .ptBR:
+            return .init(topUp: "Carga total", stopTopUp: "Parar carga total",
+                         strict: "Rigoroso", balanced: "Equilibrado", relaxed: "Flexível",
+                         custom: "Personalizado", pause: "Pausar a", resume: "Retomar a")
+        case .tr:
+            return .init(topUp: "Tam şarj", stopTopUp: "Tam şarjı durdur",
+                         strict: "Sıkı", balanced: "Dengeli", relaxed: "Esnek",
+                         custom: "Özel", pause: "Duraklat", resume: "Sürdür")
+        case .ru:
+            return .init(topUp: "До 100%", stopTopUp: "Остановить зарядку до 100%",
+                         strict: "Строгий", balanced: "Сбалансированный", relaxed: "Мягкий",
+                         custom: "Свой", pause: "Пауза при", resume: "Возобновить при")
+        case .es:
+            return .init(topUp: "Carga completa", stopTopUp: "Parar carga completa",
+                         strict: "Estricto", balanced: "Equilibrado", relaxed: "Flexible",
+                         custom: "Personalizado", pause: "Pausar a", resume: "Reanudar a")
+        case .sk:
+            return .init(topUp: "Dobiť", stopTopUp: "Zastaviť dobíjanie",
+                         strict: "Prísne", balanced: "Vyvážené", relaxed: "Mierne",
+                         custom: "Vlastné", pause: "Pozastaviť pri", resume: "Pokračovať pri")
+        case .de:
+            return .init(topUp: "Vollladen", stopTopUp: "Vollladen stoppen",
+                         strict: "Streng", balanced: "Ausgewogen", relaxed: "Locker",
+                         custom: "Eigene Werte", pause: "Pause ab", resume: "Fortsetzen bei")
+        case .fr:
+            return .init(topUp: "Charge complète", stopTopUp: "Arrêter la charge complète",
+                         strict: "Strict", balanced: "Équilibré", relaxed: "Souple",
+                         custom: "Personnalisé", pause: "Suspendre à", resume: "Reprendre à")
+        case .it:
+            return .init(topUp: "Carica completa", stopTopUp: "Interrompi carica completa",
+                         strict: "Rigorosa", balanced: "Bilanciata", relaxed: "Moderata",
+                         custom: "Personalizzata", pause: "Pausa a", resume: "Riprendi a")
+        case .ja:
+            return .init(topUp: "満充電", stopTopUp: "満充電を停止",
+                         strict: "厳格", balanced: "標準", relaxed: "緩やか",
+                         custom: "カスタム", pause: "停止温度", resume: "再開温度")
+        case .ko:
+            return .init(topUp: "완전 충전", stopTopUp: "완전 충전 중지",
+                         strict: "엄격", balanced: "균형", relaxed: "완화",
+                         custom: "사용자 설정", pause: "일시 정지 온도", resume: "재개 온도")
+        case .zhHans:
+            return .init(topUp: "充满", stopTopUp: "停止充满",
+                         strict: "严格", balanced: "均衡", relaxed: "宽松",
+                         custom: "自定义", pause: "暂停温度", resume: "恢复温度")
+        case .zhTW:
+            return .init(topUp: "充飽電", stopTopUp: "停止充飽電",
+                         strict: "嚴格", balanced: "平衡", relaxed: "寬鬆",
+                         custom: "自訂", pause: "暫停溫度", resume: "恢復溫度")
+        case .zhHK:
+            return .init(topUp: "充滿電", stopTopUp: "停止充滿電",
+                         strict: "嚴格", balanced: "平衡", relaxed: "寬鬆",
+                         custom: "自訂", pause: "暫停溫度", resume: "恢復溫度")
+        case .uk:
+            return .init(topUp: "До 100%", stopTopUp: "Зупинити заряджання до 100%",
+                         strict: "Суворий", balanced: "Збалансований", relaxed: "М’який",
+                         custom: "Власний", pause: "Пауза при", resume: "Відновити при")
+        }
+    }
+}

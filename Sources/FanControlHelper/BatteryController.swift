@@ -27,6 +27,8 @@ final class BatteryController {
     private var appliedNativeLimit: Int?
     private var chargeKeys: [BatterySetting] = []
     private var holding = false
+    private var topUpActive = false
+    private var thresholds = BatteryHeatThresholds.standard
     private var heatEnabled = false
     private var heatState: BatteryHeatState = .idle
     private var adapterKey: BatterySetting?
@@ -59,7 +61,7 @@ final class BatteryController {
         case .status:
             return snapshot(rejected: owner != nil && owner != session)
         case .setLimit(let target):
-            guard canWrite, dischargeDeadline == nil else { return snapshot(rejected: true) }
+            guard canWrite, dischargeDeadline == nil, !topUpActive else { return snapshot(rejected: true) }
             if let target {
                 let capabilities = detectChargeControl()
                 guard capabilities.limits.contains(target), configure(session, capabilities) else {
@@ -77,15 +79,29 @@ final class BatteryController {
             }
             heatEnabled = enabled
             if !enabled { heatState = .idle }
+        case .configureHeat(let thresholds):
+            guard canWrite, thresholds.isValid else { return snapshot(rejected: true) }
+            let capabilities = detectChargeControl()
+            guard supportsHeat(capabilities), configure(session, capabilities) else { return snapshot(rejected: true) }
+            self.thresholds = thresholds
+            heatEnabled = true
+        case .setTopUp(let enabled):
+            guard canWrite else { return snapshot(rejected: true) }
+            if enabled {
+                let capabilities = detectChargeControl()
+                guard canStartTopUp(capabilities, reading: hardware.sample()),
+                      configure(session, capabilities) else { return snapshot(rejected: true) }
+            }
+            topUpActive = enabled
         case .startDischarge(let target):
-            guard canWrite, owner == session, dischargeDeadline == nil,
+            guard canWrite, owner == session, dischargeDeadline == nil, !topUpActive,
                   dischargeTarget(hardware.sample()) == target else { return snapshot(rejected: true) }
             dischargeDeadline = now + BatteryControlPolicy.dischargeTimeout
         case .stopDischarge:
             guard canWrite else { return snapshot(rejected: true) }
             dischargeDeadline = nil
         }
-        if limit != nil || heatEnabled {
+        if limit != nil || heatEnabled || topUpActive {
             reconcile()
         } else {
             release()
@@ -138,16 +154,28 @@ final class BatteryController {
 
     private func snapshot(rejected: Bool = false) -> BatteryControlSnapshot {
         let capabilities = detectChargeControl()
+        let reading = hardware.sample()
         return BatteryControlSnapshot(supportedLimits: capabilities.limits, limit: limit,
                                       failed: rejected || failed, supportsHeatProtection: supportsHeat(capabilities),
                                       heatUsesBattery: capabilities.keys.isEmpty, heatEnabled: heatEnabled,
                                       heatState: heatState, supportsDischarge: capabilities.adapter != nil,
                                       dischargeActive: dischargeDeadline != nil,
-                                      dischargeTarget: dischargeTarget(hardware.sample()))
+                                      dischargeTarget: dischargeTarget(reading), topUpActive: topUpActive,
+                                      canTopUp: canStartTopUp(capabilities, reading: reading),
+                                      thresholds: thresholds, percent: reading?.percent,
+                                      temperature: hardware.temperature())
+    }
+
+    private func canStartTopUp(_ capabilities: Capabilities, reading: BatteryHardware.Reading?) -> Bool {
+        guard !topUpActive, capabilities.limits.contains(100), limit != 100,
+              capabilities.native || limit != nil, heatState != .holding else { return false }
+        return BatteryControlPolicy.topUpAllowed(percent: reading?.percent,
+                                                 connected: reading?.pluggedIn == true && reading?.physicalPower != false,
+                                                 discharging: dischargeDeadline != nil)
     }
 
     private func dischargeTarget(_ reading: BatteryHardware.Reading?) -> Int? {
-        guard dischargeDeadline == nil, !sleeping, let adapterKey, let limit,
+        guard dischargeDeadline == nil, !topUpActive, !sleeping, let adapterKey, let limit,
               reading?.pluggedIn == true, hardware.read(adapterKey) == 0,
               BatteryControlPolicy.canDischarge(to: limit, percent: reading?.percent,
                                                 physicallyPluggedIn: reading?.physicalPower == true,
@@ -172,16 +200,28 @@ final class BatteryController {
     private func reconcile() {
         guard owner != nil, !sleeping else { return }
         let reading = hardware.sample()
+        if topUpActive {
+            let connected = reading?.physicalPower ?? (reading?.pluggedIn == true)
+            if !BatteryControlPolicy.topUpAllowed(percent: reading?.percent, connected: connected,
+                                                 discharging: dischargeDeadline != nil) {
+                topUpActive = false
+                if limit == nil && !heatEnabled {
+                    release()
+                    return
+                }
+            }
+        }
         if heatEnabled, let reading {
             let connected = chargeKeys.isEmpty
                 ? reading.physicalPower == true && (reading.pluggedIn || heatState != .idle)
                 : reading.pluggedIn
             heatState = BatteryControlPolicy.heatProtection(previous: heatState, temperature: hardware.temperature(),
-                                                            percent: reading.percent, connected: connected)
+                                                            percent: reading.percent, connected: connected,
+                                                            thresholds: thresholds)
         } else {
             heatState = .idle
         }
-        if let limit, let reading, !usesPowerUI {
+        if let limit, let reading, !usesPowerUI, !topUpActive {
             holding = BatteryControlPolicy.holdCharge(at: reading.percent, limit: limit, wasHolding: holding)
         } else {
             holding = false
@@ -211,7 +251,7 @@ final class BatteryController {
     }
 
     private func reconcileNativeLimit() -> Bool {
-        guard usesPowerUI, let limit else {
+        guard usesPowerUI, let limit = topUpActive ? 100 : limit else {
             appliedNativeLimit = nil
             return restore([.powerUI])
         }
@@ -226,6 +266,7 @@ final class BatteryController {
 
     private func release() {
         owner = nil
+        topUpActive = false
         appliedNativeLimit = nil
         limit = nil
         heatEnabled = false
@@ -369,6 +410,14 @@ final class BatteryController {
             IOAllowPowerChange(rootPort, token)
         case 0xE0000280: // kIOMessageSystemWillSleep
             sleeping = true
+            if topUpActive {
+                topUpActive = false
+                if limit == nil && !heatEnabled { release() }
+                else if !reconcileNativeLimit() {
+                    release()
+                    failed = true
+                }
+            }
             dischargeDeadline = nil
             if !restore(Set(changes.keys).subtracting([.powerUI])) {
                 release()
