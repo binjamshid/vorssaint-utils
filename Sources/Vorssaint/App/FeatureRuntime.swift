@@ -416,13 +416,15 @@ final class FeatureRuntime: ObservableObject {
         .monitorMemory: { FeatureRuntime.syncMonitor() },
         .monitorNetwork: { FeatureRuntime.syncMonitor() },
         .monitorDisk: { FeatureRuntime.syncMonitor() },
-        .monitorPower: {
-            FeatureRuntime.syncMonitor()
-            if !AppFeature.monitorPower.isAvailable,
+        .monitorPower: { FeatureRuntime.syncMonitor() },
+        .batteryControl: {
+            if !AppFeature.batteryControl.isAvailable,
                UserDefaults.standard.bool(forKey: DefaultsKey.batteryControlHelperRequested) {
                 UserDefaults.standard.removeObject(forKey: DefaultsKey.batteryControlHelperRequested)
-                Task { @MainActor in BatteryControlService.shared.disconnect() }
-                FanControlService.shared.syncWithPreferences()
+                Task { @MainActor in
+                    BatteryControlService.shared.disconnect()
+                    FanControlService.shared.syncWithPreferences()
+                }
             }
         },
         .fanControl: {
@@ -453,6 +455,9 @@ extension AppFeature {
     /// or when the feature depends on no hardware at all.
     var hardwareUnsupportedReason: String? {
         switch self {
+        case .batteryControl:
+            return PowerSampler.hasInternalBattery
+                ? nil : BatteryControlStrings.forLanguage(L10n.shared.language).requiresBattery
         case .fanControl:
             return FanControlHardware.hasControllableFan
                 ? nil : FeatureStrings.fanControl(L10n.shared.language).noFans

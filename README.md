@@ -79,7 +79,7 @@ Reorder or hide panel sections, choose a compact layout, and export settings to 
 ### Know what your Mac is doing
 
 - **System monitor.** CPU, GPU, memory, temperatures, battery health and power use, with history graphs and a view of energy-hungry apps.
-- **Battery controls.** On supported MacBooks, set a charge ceiling in Settings → Monitor. Battery controls require approval for Vorssaint’s bundled helper and run while Vorssaint is open. macOS supplies the available choices when its native charge limit is supported. Optional heat protection pauses charging at 38 °C and resumes at 35 °C. On Macs that can only switch adapter power, heat protection uses the battery while hot and restores adapter power at the reserve. With adapter control, you can also discharge once to the selected charge limit while connected to power.
+- **Battery controls.** On supported MacBooks, install Battery Controls from Settings → Features, then open Battery Controls under Energy and display. Battery controls require approval for Vorssaint’s bundled helper and run while Vorssaint is open. macOS supplies the available choices when its native charge limit is supported. Optional heat protection pauses charging at 38 °C and resumes at 35 °C. On Macs that can only switch adapter power, heat protection uses the battery while hot and restores adapter power at the reserve. With adapter control, you can also discharge once to the selected charge limit while connected to power.
 - **Fan Control (beta).** Set manual fan speeds or temperature curves and monitor live RPM.
 - **Menu bar readouts.** Put your chosen readings, usage bars, battery time or fan speed directly in the menu bar.
 - **Network.** See live traffic, session totals and your local IP address, or run a speed test.

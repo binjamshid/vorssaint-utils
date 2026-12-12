@@ -373,7 +373,11 @@ enum SettingsDirectory {
                                         (.brightness, [brightness.pageTitle, brightness.enable]),
                                         (.extraBrightness, [s.extraBrightnessName]),
                                         (.bluetoothSleep, [bluetooth.pageTitle]),
+                                        (.batteryControl, [battery.title]),
                                        ], terms: [
+                                        .init([s.batteryCharge, battery.chargeLimit, batteryHeat.title,
+                                               batteryDischarge.start], feature: .batteryControl,
+                                              when: state.hardware.battery),
                                         .init([s.dimScreenOnLidCloseTitle], feature: .keepAwake,
                                               when: state.on(DefaultsKey.clamshellPreferred)),
                                         .init([s.keepAwakeMouseJiggleInterval], feature: .keepAwake,
@@ -402,8 +406,6 @@ enum SettingsDirectory {
                                         (.monitorNetwork, [FeatureStrings.monitorLayout(language).networkSpeedUnit]),
                                         (.fanControl, [FeatureStrings.fanControl(language).menuBarTitle]),
                                        ], terms: [
-                                        .init([s.batteryCharge, battery.chargeLimit, batteryHeat.title, batteryDischarge.start],
-                                              feature: .monitorPower, when: state.hardware.battery),
                                         .init([s.monitorCombineTemperatures], when: !state.bars),
                                         .init([barStyle.customize, barStyle.normalColor, barStyle.mediumColor, barStyle.highColor,
                                                barStyle.mediumFrom, barStyle.highFrom], when: state.bars),

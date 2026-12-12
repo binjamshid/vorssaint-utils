@@ -15,7 +15,9 @@ struct BatteryControlCard: View {
 
     var body: some View {
         SettingsCard(title: l10n.s.batteryCharge) {
-            if !service.authorized {
+            if !PowerSampler.hasInternalBattery {
+                Text(strings.requiresBattery).font(.caption).foregroundStyle(.secondary)
+            } else if !service.authorized {
                 Button(strings.authorize) { service.authorize() }
             } else if let snapshot = service.snapshot {
                 if snapshot.supportedLimits.isEmpty && !snapshot.supportsHeatProtection && !snapshot.heatEnabled {
