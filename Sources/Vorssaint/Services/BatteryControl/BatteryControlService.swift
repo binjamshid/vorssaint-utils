@@ -12,7 +12,7 @@ final class BatteryControlService: ObservableObject {
     static let shared = BatteryControlService()
 
     nonisolated static var wantsHelper: Bool {
-        AppFeature.monitorPower.isAvailable
+        AppFeature.batteryControl.isAvailable && PowerSampler.hasInternalBattery
             && UserDefaults.standard.bool(forKey: DefaultsKey.batteryControlHelperRequested)
     }
 
@@ -25,7 +25,7 @@ final class BatteryControlService: ObservableObject {
     private var requestID: UUID?
 
     func authorize() {
-        guard AppFeature.monitorPower.isAvailable else { return }
+        guard AppFeature.batteryControl.isAvailable, PowerSampler.hasInternalBattery else { return }
         UserDefaults.standard.set(true, forKey: DefaultsKey.batteryControlHelperRequested)
         FanControlService.shared.authorize()
         refresh()
@@ -41,6 +41,8 @@ final class BatteryControlService: ObservableObject {
 
     func setLimit(_ value: Int?) { send(.setLimit(value)) }
     func setHeatProtection(_ value: Bool) { send(.setHeatProtection(value)) }
+    func startDischarge(to target: Int) { send(.startDischarge(target: target)) }
+    func stopDischarge() { send(.stopDischarge) }
 
     func disconnect() {
         requestID = nil

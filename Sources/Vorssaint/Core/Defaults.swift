@@ -2121,6 +2121,7 @@ enum Defaults {
         migrateExistingNotchDefaults(in: defaults)
         migrateLiquidGlassIsland(in: defaults)
         migrateFanControlVisibility(in: defaults)
+        migrateBatteryControlAvailability(in: defaults)
         migrateScrollInverterAxes(in: defaults)
         migrateLinearScrollAvailability(in: defaults)
         migrateWhatsAppDownloadsEnabled(in: defaults)
@@ -2408,6 +2409,14 @@ enum Defaults {
         defaults.set(true, forKey: AppFeature.linearScroll.availabilityKey)
     }
 
+
+    /// Preserve an explicit helper opt-in from the earlier Developer build.
+    static func migrateBatteryControlAvailability(in defaults: UserDefaults) {
+        let key = AppFeature.batteryControl.availabilityKey
+        guard defaults.object(forKey: key) == nil,
+              defaults.bool(forKey: DefaultsKey.batteryControlHelperRequested) else { return }
+        defaults.set(true, forKey: key)
+    }
 
     static func migrateFanControlVisibility(in defaults: UserDefaults) {
         if let oldValue = defaults.object(forKey: DefaultsKey.monitorShowFanControlBeta) as? Bool {

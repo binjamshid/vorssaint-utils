@@ -2,6 +2,9 @@
 // Copyright (C) 2026 Vorssaint
 
 struct BatteryControlStrings {
+    let title: String
+    let description: String
+    let requiresBattery: String
     let authorize: String
     let systemCharging: String
     let chargeLimit: String
@@ -12,77 +15,122 @@ struct BatteryControlStrings {
     static func forLanguage(_ language: AppLanguage) -> Self {
         switch language {
         case .enUS:
-            return .init(authorize: "Allow battery control", systemCharging: "Use system charging",
+            return .init(title: "Battery Controls",
+                         description: "Set a charge limit, pause charging when the battery gets hot, or discharge to the limit while plugged in.",
+                         requiresBattery: "Requires a Mac with an internal battery.",
+                         authorize: "Allow battery control", systemCharging: "Use system charging",
                          chargeLimit: "Charge limit", apply: "Apply",
                          unavailable: "Vorssaint battery controls are unavailable.",
                          applyFailed: "Vorssaint could not confirm the change.")
         case .ptBR:
-            return .init(authorize: "Permitir controle da bateria", systemCharging: "Usar carregamento do sistema",
+            return .init(title: "Controles da bateria",
+                         description: "Defina um limite de carga, pause a recarga se a bateria aquecer ou descarregue até o limite com o carregador conectado.",
+                         requiresBattery: "Requer um Mac com bateria interna.",
+                         authorize: "Permitir controle da bateria", systemCharging: "Usar carregamento do sistema",
                          chargeLimit: "Limite de carga", apply: "Aplicar",
                          unavailable: "Os controles de bateria do Vorssaint estão indisponíveis.",
                          applyFailed: "O Vorssaint não conseguiu confirmar a alteração.")
         case .tr:
-            return .init(authorize: "Pil denetimine izin ver", systemCharging: "Sistem şarjını kullan",
+            return .init(title: "Pil denetimleri",
+                         description: "Şarj sınırı belirleyin, pil ısındığında şarjı duraklatın veya adaptör bağlıyken sınıra kadar deşarj edin.",
+                         requiresBattery: "Dahili pili olan bir Mac gerekir.",
+                         authorize: "Pil denetimine izin ver", systemCharging: "Sistem şarjını kullan",
                          chargeLimit: "Şarj sınırı", apply: "Uygula",
                          unavailable: "Vorssaint pil denetimleri kullanılamıyor.",
                          applyFailed: "Vorssaint değişikliği doğrulayamadı.")
         case .ru:
-            return .init(authorize: "Разрешить управление аккумулятором", systemCharging: "Использовать системную зарядку",
+            return .init(title: "Управление аккумулятором",
+                         description: "Установите лимит зарядки, приостанавливайте зарядку при перегреве или разряжайте аккумулятор до лимита при подключённом адаптере.",
+                         requiresBattery: "Требуется Mac со встроенным аккумулятором.",
+                         authorize: "Разрешить управление аккумулятором", systemCharging: "Использовать системную зарядку",
                          chargeLimit: "Лимит зарядки", apply: "Применить",
                          unavailable: "Управление аккумулятором Vorssaint недоступно.",
                          applyFailed: "Vorssaint не удалось подтвердить изменение.")
         case .es:
-            return .init(authorize: "Permitir el control de la batería", systemCharging: "Usar la carga del sistema",
+            return .init(title: "Controles de batería",
+                         description: "Define un límite de carga, pausa la carga si la batería se calienta o descárgala hasta el límite con el cargador conectado.",
+                         requiresBattery: "Requiere un Mac con batería interna.",
+                         authorize: "Permitir el control de la batería", systemCharging: "Usar la carga del sistema",
                          chargeLimit: "Límite de carga", apply: "Aplicar",
                          unavailable: "Los controles de batería de Vorssaint no están disponibles.",
                          applyFailed: "Vorssaint no pudo confirmar el cambio.")
         case .sk:
-            return .init(authorize: "Povoliť ovládanie batérie", systemCharging: "Použiť systémové nabíjanie",
+            return .init(title: "Ovládanie batérie",
+                         description: "Nastavte limit nabíjania, pozastavte nabíjanie pri zahriatí batérie alebo ju vybite na limit s pripojeným adaptérom.",
+                         requiresBattery: "Vyžaduje Mac s internou batériou.",
+                         authorize: "Povoliť ovládanie batérie", systemCharging: "Použiť systémové nabíjanie",
                          chargeLimit: "Limit nabíjania", apply: "Použiť",
                          unavailable: "Ovládanie batérie vo Vorssaint nie je dostupné.",
                          applyFailed: "Vorssaint nedokázal potvrdiť zmenu.")
         case .de:
-            return .init(authorize: "Batteriesteuerung erlauben", systemCharging: "System-Ladesteuerung verwenden",
+            return .init(title: "Batteriesteuerung",
+                         description: "Lege ein Ladelimit fest, pausiere das Laden bei Hitze oder entlade die Batterie bei angeschlossenem Netzteil bis zum Limit.",
+                         requiresBattery: "Erfordert einen Mac mit interner Batterie.",
+                         authorize: "Batteriesteuerung erlauben", systemCharging: "System-Ladesteuerung verwenden",
                          chargeLimit: "Ladelimit", apply: "Anwenden",
                          unavailable: "Die Batteriesteuerung von Vorssaint ist nicht verfügbar.",
                          applyFailed: "Vorssaint konnte die Änderung nicht bestätigen.")
         case .fr:
-            return .init(authorize: "Autoriser le contrôle de la batterie", systemCharging: "Utiliser la charge du système",
+            return .init(title: "Commandes de batterie",
+                         description: "Définissez une limite de charge, suspendez la charge si la batterie chauffe ou déchargez-la jusqu’à la limite avec le chargeur branché.",
+                         requiresBattery: "Nécessite un Mac avec une batterie interne.",
+                         authorize: "Autoriser le contrôle de la batterie", systemCharging: "Utiliser la charge du système",
                          chargeLimit: "Limite de charge", apply: "Appliquer",
                          unavailable: "Les commandes de batterie de Vorssaint sont indisponibles.",
                          applyFailed: "Vorssaint n’a pas pu confirmer la modification.")
         case .it:
-            return .init(authorize: "Consenti il controllo della batteria", systemCharging: "Usa la ricarica di sistema",
+            return .init(title: "Controlli batteria",
+                         description: "Imposta un limite di carica, sospendi la ricarica se la batteria si scalda o scaricala fino al limite con l’alimentatore collegato.",
+                         requiresBattery: "Richiede un Mac con batteria interna.",
+                         authorize: "Consenti il controllo della batteria", systemCharging: "Usa la ricarica di sistema",
                          chargeLimit: "Limite di carica", apply: "Applica",
                          unavailable: "I controlli della batteria di Vorssaint non sono disponibili.",
                          applyFailed: "Vorssaint non ha potuto confermare la modifica.")
         case .ja:
-            return .init(authorize: "バッテリー制御を許可", systemCharging: "システムの充電制御を使用",
+            return .init(title: "バッテリー制御",
+                         description: "充電上限を設定したり、高温時に充電を一時停止したり、電源につないだまま上限まで放電したりできます。",
+                         requiresBattery: "内蔵バッテリーを搭載したMacが必要です。",
+                         authorize: "バッテリー制御を許可", systemCharging: "システムの充電制御を使用",
                          chargeLimit: "充電上限", apply: "適用",
                          unavailable: "Vorssaintのバッテリー制御は利用できません。",
                          applyFailed: "Vorssaintで変更を確認できませんでした。")
         case .ko:
-            return .init(authorize: "배터리 제어 허용", systemCharging: "시스템 충전 사용",
+            return .init(title: "배터리 제어",
+                         description: "충전 한도를 설정하고, 배터리가 뜨거워지면 충전을 일시 정지하거나, 전원에 연결한 채 한도까지 방전합니다.",
+                         requiresBattery: "내장 배터리가 있는 Mac이 필요합니다.",
+                         authorize: "배터리 제어 허용", systemCharging: "시스템 충전 사용",
                          chargeLimit: "충전 한도", apply: "적용",
                          unavailable: "Vorssaint 배터리 제어를 사용할 수 없습니다.",
                          applyFailed: "Vorssaint에서 변경 사항을 확인하지 못했습니다.")
         case .zhHans:
-            return .init(authorize: "允许电池控制", systemCharging: "使用系统充电",
+            return .init(title: "电池控制",
+                         description: "设置充电上限，在电池过热时暂停充电，或接通电源时放电至上限。",
+                         requiresBattery: "需要配有内置电池的 Mac。",
+                         authorize: "允许电池控制", systemCharging: "使用系统充电",
                          chargeLimit: "充电上限", apply: "应用",
                          unavailable: "Vorssaint 电池控制不可用。",
                          applyFailed: "Vorssaint 无法确认更改。")
         case .zhTW:
-            return .init(authorize: "允許電池控制", systemCharging: "使用系統充電",
+            return .init(title: "電池控制",
+                         description: "設定充電上限，在電池過熱時暫停充電，或接上電源時放電至上限。",
+                         requiresBattery: "需要配備內建電池的 Mac。",
+                         authorize: "允許電池控制", systemCharging: "使用系統充電",
                          chargeLimit: "充電上限", apply: "套用",
                          unavailable: "Vorssaint 電池控制目前無法使用。",
                          applyFailed: "Vorssaint 無法確認變更。")
         case .zhHK:
-            return .init(authorize: "允許電池控制", systemCharging: "使用系統充電",
+            return .init(title: "電池控制",
+                         description: "設定充電上限，在電池過熱時暫停充電，或接駁電源時放電至上限。",
+                         requiresBattery: "需要配備內置電池的 Mac。",
+                         authorize: "允許電池控制", systemCharging: "使用系統充電",
                          chargeLimit: "充電上限", apply: "套用",
                          unavailable: "Vorssaint 電池控制暫時未能使用。",
                          applyFailed: "Vorssaint 未能確認變更。")
         case .uk:
-            return .init(authorize: "Дозволити керування акумулятором", systemCharging: "Використовувати системне заряджання",
+            return .init(title: "Керування акумулятором",
+                         description: "Задайте ліміт заряду, призупиняйте заряджання при нагріванні або розряджайте до ліміту з підключеним адаптером.",
+                         requiresBattery: "Потрібен Mac із вбудованим акумулятором.",
+                         authorize: "Дозволити керування акумулятором", systemCharging: "Використовувати системне заряджання",
                          chargeLimit: "Ліміт заряджання", apply: "Застосувати",
                          unavailable: "Керування акумулятором Vorssaint недоступне.",
                          applyFailed: "Vorssaint не вдалося підтвердити зміну.")
@@ -158,6 +206,63 @@ struct BatteryHeatStrings {
             return .init(title: "Захист від перегрівання", paused: "Заряджання призупинено",
                          lowBattery: "Заряджання для збереження резерву батареї",
                          usesBattery: "Під час перегрівання використовується живлення від батареї.")
+        }
+    }
+}
+
+struct BatteryDischargeStrings {
+    let start: String
+    let active: String
+    let stop: String
+    let confirmFormat: String
+
+    static func forLanguage(_ language: AppLanguage) -> Self {
+        switch language {
+        case .enUS:
+            return .init(start: "Discharge", active: "Discharge in progress",
+                         stop: "Stop discharge", confirmFormat: "Vorssaint will discharge to %@ while the charger stays connected.")
+        case .ptBR:
+            return .init(start: "Descarregar", active: "Descarga em andamento",
+                         stop: "Parar descarga", confirmFormat: "O Vorssaint descarregará até %@ com o carregador conectado.")
+        case .tr:
+            return .init(start: "Deşarj et", active: "Deşarj ediliyor",
+                         stop: "Deşarjı durdur", confirmFormat: "Şarj cihazı bağlı kalırken Vorssaint pili %@ düzeyine kadar deşarj edecek.")
+        case .ru:
+            return .init(start: "Разрядить", active: "Идёт разрядка",
+                         stop: "Остановить разрядку", confirmFormat: "Vorssaint разрядит аккумулятор до %@ при подключённом адаптере.")
+        case .es:
+            return .init(start: "Descargar", active: "Descarga en curso",
+                         stop: "Detener descarga", confirmFormat: "Vorssaint descargará la batería hasta %@ con el cargador conectado.")
+        case .sk:
+            return .init(start: "Vybiť", active: "Prebieha vybíjanie",
+                         stop: "Zastaviť vybíjanie", confirmFormat: "Vorssaint vybije batériu na %@ s pripojenou nabíjačkou.")
+        case .de:
+            return .init(start: "Entladen", active: "Entladung läuft",
+                         stop: "Entladung stoppen", confirmFormat: "Vorssaint entlädt die Batterie auf %@, während das Netzteil verbunden bleibt.")
+        case .fr:
+            return .init(start: "Décharger", active: "Décharge en cours",
+                         stop: "Arrêter la décharge", confirmFormat: "Vorssaint déchargera la batterie jusqu’à %@ en laissant le chargeur branché.")
+        case .it:
+            return .init(start: "Scarica", active: "Scarica in corso",
+                         stop: "Interrompi scarica", confirmFormat: "Vorssaint scaricherà la batteria fino al %@ con il caricatore collegato.")
+        case .ja:
+            return .init(start: "放電", active: "放電中",
+                         stop: "放電を停止", confirmFormat: "充電器を接続したまま、Vorssaintで%@まで放電します。")
+        case .ko:
+            return .init(start: "방전", active: "방전 중",
+                         stop: "방전 중지", confirmFormat: "충전기를 연결한 상태에서 Vorssaint이 %@까지 방전합니다.")
+        case .zhHans:
+            return .init(start: "放电", active: "正在放电",
+                         stop: "停止放电", confirmFormat: "充电器保持连接时，Vorssaint 将放电至 %@。")
+        case .zhTW:
+            return .init(start: "放電", active: "正在放電",
+                         stop: "停止放電", confirmFormat: "充電器保持連接時，Vorssaint 會放電至 %@。")
+        case .zhHK:
+            return .init(start: "放電", active: "正在放電",
+                         stop: "停止放電", confirmFormat: "充電器保持連接時，Vorssaint 會放電至 %@。")
+        case .uk:
+            return .init(start: "Розрядити", active: "Триває розряджання",
+                         stop: "Зупинити розряджання", confirmFormat: "Vorssaint розрядить батарею до %@ з підключеним зарядним пристроєм.")
         }
     }
 }

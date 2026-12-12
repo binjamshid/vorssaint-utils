@@ -7,6 +7,8 @@ enum BatteryControlRequest: Codable, Sendable {
     case status
     case setLimit(Int?)
     case setHeatProtection(Bool)
+    case startDischarge(target: Int)
+    case stopDischarge
 }
 
 struct BatteryControlSnapshot: Codable, Sendable {
@@ -17,6 +19,9 @@ struct BatteryControlSnapshot: Codable, Sendable {
     var heatUsesBattery = false
     var heatEnabled = false
     var heatState: BatteryHeatState = .idle
+    var supportsDischarge = false
+    var dischargeActive = false
+    var dischargeTarget: Int?
 }
 
 enum BatteryHeatState: String, Codable, Sendable {
@@ -24,6 +29,16 @@ enum BatteryHeatState: String, Codable, Sendable {
 }
 
 enum BatteryControlPolicy {
+    static let dischargeTimeout: TimeInterval = 2 * 60 * 60
+
+    static func canDischarge(to target: Int, percent: Int?, physicallyPluggedIn: Bool,
+                             heatState: BatteryHeatState, remaining: TimeInterval) -> Bool {
+        guard (50..<100).contains(target), let percent, (target + 1...100).contains(percent) else {
+            return false
+        }
+        return physicallyPluggedIn && heatState != .holding && remaining > 0
+    }
+
     static func heatProtection(previous: BatteryHeatState, temperature: Double?, percent: Int,
                                connected: Bool) -> BatteryHeatState {
         guard connected, let temperature, (1...100).contains(temperature),
@@ -38,6 +53,6 @@ enum BatteryControlPolicy {
     }
 
     static func holdCharge(at percent: Int, limit: Int, wasHolding: Bool) -> Bool {
-        percent >= limit || (wasHolding && percent > limit - 2)
+        limit < 100 && (percent >= limit || (wasHolding && percent > limit - 2))
     }
 }
