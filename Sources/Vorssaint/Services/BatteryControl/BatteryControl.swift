@@ -7,6 +7,8 @@ enum BatteryControlRequest: Codable, Sendable {
     case status
     case setLimit(Int?)
     case setHeatProtection(Bool)
+    case configureHeat(BatteryHeatThresholds)
+    case setTopUp(Bool)
     case startDischarge(target: Int)
     case stopDischarge
 }
@@ -22,6 +24,22 @@ struct BatteryControlSnapshot: Codable, Sendable {
     var supportsDischarge = false
     var dischargeActive = false
     var dischargeTarget: Int?
+    var topUpActive = false
+    var canTopUp = false
+    var thresholds = BatteryHeatThresholds.standard
+    var percent: Int?
+    var temperature: Double?
+}
+
+struct BatteryHeatThresholds: Codable, Equatable, Sendable {
+    let pause: Int
+    let resume: Int
+
+    static let standard = Self(pause: 38, resume: 35)
+    static let presets = [Self(pause: 32, resume: 29), Self(pause: 33, resume: 30),
+                          Self(pause: 35, resume: 32)]
+
+    var isValid: Bool { (20...60).contains(pause) && resume >= 10 && resume < pause }
 }
 
 enum BatteryHeatState: String, Codable, Sendable {
@@ -39,12 +57,17 @@ enum BatteryControlPolicy {
         return physicallyPluggedIn && heatState != .holding && remaining > 0
     }
 
+    static func topUpAllowed(percent: Int?, connected: Bool, discharging: Bool) -> Bool {
+        guard let percent, (0..<100).contains(percent) else { return false }
+        return connected && !discharging
+    }
+
     static func heatProtection(previous: BatteryHeatState, temperature: Double?, percent: Int,
-                               connected: Bool) -> BatteryHeatState {
+                               connected: Bool, thresholds: BatteryHeatThresholds = .standard) -> BatteryHeatState {
         guard connected, let temperature, (1...100).contains(temperature),
-              temperature > 35 else { return .idle }
+              thresholds.isValid, temperature > Double(thresholds.resume) else { return .idle }
         if previous == .reserve { return .reserve }
-        guard previous == .holding || temperature >= 38 else { return .idle }
+        guard previous == .holding || temperature >= Double(thresholds.pause) else { return .idle }
         return percent <= 35 ? .reserve : .holding
     }
 

@@ -460,6 +460,8 @@ enum DefaultsKey {
     static let monitorShowDisk = "monitorShowDisk"
     static let monitorShowPower = "monitorShowPower"
     static let monitorShowMixer = "monitorShowMixer"
+    static let panelShowBatteryControl = "panelShowBatteryControl"
+    static let batteryHeatThresholds = "batteryHeatThresholds"
     static let panelShowFanControl = "panelShowFanControl"
     static let fanControlMode = "fanControlMode"
     static let fanControlCoolingLevel = "fanControlCoolingLevel"
@@ -1782,6 +1784,8 @@ enum Defaults {
         DefaultsKey.monitorShowDisk: true,
         DefaultsKey.monitorShowPower: true,
         DefaultsKey.monitorShowMixer: true,
+        DefaultsKey.panelShowBatteryControl: true,
+        DefaultsKey.batteryHeatThresholds: "",
         DefaultsKey.panelShowFanControl: true,
         DefaultsKey.fanControlMode: FanControlMode.system.rawValue,
         DefaultsKey.fanControlCoolingLevel: FanControlPolicy.defaultCoolingLevel,

@@ -24,7 +24,7 @@ struct BatteryControlCard: View {
                     Text(strings.unavailable).font(.caption).foregroundStyle(.secondary)
                 } else {
                     if !snapshot.supportedLimits.isEmpty {
-                        chargeControls(snapshot).disabled(snapshot.dischargeActive)
+                        chargeControls(snapshot).disabled(snapshot.dischargeActive || snapshot.topUpActive)
                     }
                     if snapshot.supportsHeatProtection || snapshot.heatEnabled { heatControls(snapshot) }
                     if snapshot.supportsDischarge || snapshot.dischargeActive { dischargeControls(snapshot) }
