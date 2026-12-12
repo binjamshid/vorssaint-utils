@@ -461,6 +461,8 @@ enum DefaultsKey {
     static let monitorShowDisk = "monitorShowDisk"
     static let monitorShowPower = "monitorShowPower"
     static let monitorShowMixer = "monitorShowMixer"
+    static let panelShowBatteryControl = "panelShowBatteryControl"
+    static let batteryHeatThresholds = "batteryHeatThresholds"
     static let panelShowFanControl = "panelShowFanControl"
     static let fanControlMode = "fanControlMode"
     static let fanControlCoolingLevel = "fanControlCoolingLevel"
@@ -477,6 +479,7 @@ enum DefaultsKey {
     static let fanControlUnregisterPending = "fanControlUnregisterPending"
     static let fanControlInterruptedStop = "fanControlInterruptedStop"
     static let fanControlDismissedStop = "fanControlDismissedStop"
+    static let batteryControlHelperRequested = "batteryControlHelperRequested"
     static let fanControlHelperVersion = "fanControlHelperVersion"
     // System monitor — per-metric history graphs (each independently toggleable).
     static let monitorGraphCPU = "monitorGraphCPU"
@@ -1783,6 +1786,8 @@ enum Defaults {
         DefaultsKey.monitorShowDisk: true,
         DefaultsKey.monitorShowPower: true,
         DefaultsKey.monitorShowMixer: true,
+        DefaultsKey.panelShowBatteryControl: true,
+        DefaultsKey.batteryHeatThresholds: "",
         DefaultsKey.panelShowFanControl: true,
         DefaultsKey.fanControlMode: FanControlMode.system.rawValue,
         DefaultsKey.fanControlCoolingLevel: FanControlPolicy.defaultCoolingLevel,
@@ -1791,6 +1796,7 @@ enum Defaults {
         DefaultsKey.fanControlResumeConfiguration: "",
         DefaultsKey.fanControlRecoveryNeeded: false,
         DefaultsKey.fanControlHelperVersion: "",
+        DefaultsKey.batteryControlHelperRequested: false,
         DefaultsKey.panelNavigationEnabled: true,
         DefaultsKey.monitorGraphCPU: true,
         DefaultsKey.monitorGraphGPU: true,
@@ -2121,6 +2127,7 @@ enum Defaults {
         migrateExistingNotchDefaults(in: defaults)
         migrateLiquidGlassIsland(in: defaults)
         migrateFanControlVisibility(in: defaults)
+        migrateBatteryControlAvailability(in: defaults)
         migrateScrollInverterAxes(in: defaults)
         migrateLinearScrollAvailability(in: defaults)
         migrateWhatsAppDownloadsEnabled(in: defaults)
@@ -2408,6 +2415,14 @@ enum Defaults {
         defaults.set(true, forKey: AppFeature.linearScroll.availabilityKey)
     }
 
+
+    /// Preserve an explicit helper opt-in from the earlier Developer build.
+    static func migrateBatteryControlAvailability(in defaults: UserDefaults) {
+        let key = AppFeature.batteryControl.availabilityKey
+        guard defaults.object(forKey: key) == nil,
+              defaults.bool(forKey: DefaultsKey.batteryControlHelperRequested) else { return }
+        defaults.set(true, forKey: key)
+    }
 
     static func migrateFanControlVisibility(in defaults: UserDefaults) {
         if let oldValue = defaults.object(forKey: DefaultsKey.monitorShowFanControlBeta) as? Bool {
