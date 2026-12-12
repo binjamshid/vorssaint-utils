@@ -12,6 +12,9 @@ private func writePowerUILimit(_ limit: Int32) -> Int32
 
 // Fixed allowlist for both live writes and crash recovery.
 enum BatterySetting: String, Codable, CaseIterable {
+    case chie = "CHIE"
+    case ch0i = "CH0I"
+    case ch0j = "CH0J"
     case powerUI
     case ch0b = "CH0B"
     case ch0c = "CH0C"
@@ -21,9 +24,12 @@ enum BatterySetting: String, Codable, CaseIterable {
         switch self {
         case .powerUI: return 100
         case .ch0b, .ch0c: return 2
-        case .chte: return 1
+        case .chie: return 8
+        case .ch0i, .ch0j, .chte: return 1
         }
     }
+
+    static let adapterKeys: [Self] = [.chie, .ch0i, .ch0j]
 
     func accepts(_ value: Int) -> Bool {
         self == .powerUI ? (50...100).contains(value) : (value == 0 || value == inhibitValue)
@@ -36,6 +42,7 @@ final class BatteryHardware {
     struct Reading {
         let percent: Int
         let pluggedIn: Bool
+        let physicalPower: Bool?
     }
 
     func sample() -> Reading? {
@@ -46,7 +53,10 @@ final class BatteryHardware {
                   info[kIOPSTypeKey] as? String == kIOPSInternalBatteryType,
                   let percent = info[kIOPSCurrentCapacityKey] as? Int,
                   (0...100).contains(percent) else { continue }
-            return Reading(percent: percent, pluggedIn: info[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue)
+            let rawPower = batteryProperty("AppleRawExternalConnected") as? Bool
+            return Reading(percent: percent,
+                           pluggedIn: info[kIOPSPowerSourceStateKey] as? String == kIOPSACPowerValue,
+                           physicalPower: rawPower)
         }
         return nil
     }
@@ -55,6 +65,29 @@ final class BatteryHardware {
         if read(.ch0b) != nil, read(.ch0c) != nil { return [.ch0b, .ch0c] }
         if read(.chte) != nil { return [.chte] }
         return []
+    }
+
+    var adapterKey: BatterySetting? { BatterySetting.adapterKeys.first { read($0) != nil } }
+
+    func temperature() -> Double? {
+        if let smc {
+            let valid = ["TB1T", "TB2T"].compactMap { name -> Double? in
+                guard let key = smc.key(named: name), let value = smc.readValue(key),
+                      (1...100).contains(value) else { return nil }
+                return value
+            }
+            if let highest = valid.max() { return highest }
+        }
+        guard let raw = batteryProperty("Temperature") as? NSNumber else { return nil }
+        let value = raw.doubleValue / 100
+        return (1...100).contains(value) ? value : nil
+    }
+
+    private func batteryProperty(_ name: String) -> CFTypeRef? {
+        let battery = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceMatching("AppleSmartBattery"))
+        guard battery != 0 else { return nil }
+        defer { IOObjectRelease(battery) }
+        return IORegistryEntryCreateCFProperty(battery, name as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue()
     }
 
     var nativeLimits: [Int] { nativeState()?.limits ?? [] }

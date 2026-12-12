@@ -40,6 +40,7 @@ final class BatteryControlService: ObservableObject {
     }
 
     func setLimit(_ value: Int?) { send(.setLimit(value)) }
+    func setHeatProtection(_ value: Bool) { send(.setHeatProtection(value)) }
 
     func disconnect() {
         requestID = nil
