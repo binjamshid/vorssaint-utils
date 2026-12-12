@@ -8,7 +8,7 @@ import Foundation
 /// rest, but nothing is deleted — every feature keeps its settings and comes
 /// back with one click, exactly like any hub install.
 enum FeaturePreset: String, CaseIterable, Identifiable {
-    case essential, windows, battery
+    case essential, windows
 
     var id: String { rawValue }
 
@@ -36,10 +36,6 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
                     .monitorNetwork, .monitorDisk, .monitorPower]
         case .windows:
             return [.switcher, .windowLayout, .dockPreview, .dockClick, .windowMaximizer]
-        case .battery:
-            // The lean monitor: battery, memory pressure and the processor,
-            // with nothing that listens to input events.
-            return [.monitorCPU, .monitorMemory, .monitorPower]
         }
     }
 
@@ -48,7 +44,7 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
     /// Presets whose features are on-demand need none.
     var enableKeys: [String] {
         switch self {
-        case .essential, .battery:
+        case .essential:
             return []
         case .windows:
             return [DefaultsKey.switcherEnabled,
@@ -62,7 +58,6 @@ enum FeaturePreset: String, CaseIterable, Identifiable {
         switch self {
         case .essential: return "star.fill"
         case .windows: return "macwindow.on.rectangle"
-        case .battery: return "battery.75percent"
         }
     }
 }

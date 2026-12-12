@@ -2165,8 +2165,8 @@ enum FeatureCatalogTests {
 
         // MARK: Hub presets and energy badges
 
-        suite.expect(FeaturePreset.allCases.count == 3,
-               "three starting points, not another wall of decisions")
+        suite.expect(FeaturePreset.allCases == [.essential, .windows],
+               "onboarding and Features offer Essentials and Windows presets")
         suite.expect(FeaturePreset.allCases.allSatisfy { !$0.features.isEmpty },
                "every preset installs something")
         suite.expect(FeaturePreset.essential.features.contains(.mixer)
@@ -2175,16 +2175,6 @@ enum FeatureCatalogTests {
                "the essential preset covers mixer, monitor and keep awake")
         suite.expect(FeaturePreset.windows.features.allSatisfy { $0.group == .windowsDock },
                "the windows preset stays inside the windows and Dock group")
-        suite.expect(FeaturePreset.battery.features.allSatisfy {
-                   $0.energyProfile != .mouse && $0.energyProfile != .pointer
-                       && $0.energyProfile != .keyboard
-                       && $0.energyProfile != .inputs
-               },
-               "battery and quiet installs nothing that listens to input")
-        suite.expect(FeaturePreset.battery.features.allSatisfy {
-                   !$0.permissions.contains(.accessibility)
-               },
-               "battery and quiet needs no accessibility permission at all")
         let firstRunSuiteName = "com.vorssaint.tests.first-run.\(UUID().uuidString)"
         if let firstRunDefaults = UserDefaults(suiteName: firstRunSuiteName) {
             firstRunDefaults.register(defaults: AppFeature.availabilityDefaults)
